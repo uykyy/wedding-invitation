@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#F7F2E9" />
+  <title>Walimatul Ursy — Ahmad &amp; Fathimah</title>
+
+  <!-- Meta Tag Open Graph untuk Preview Link di WhatsApp -->
+  <meta property="og:title" content="Walimatul Ursy — Ahmad & Fathimah" />
+  <meta property="og:description" content="Dengan segala kerendahan hati, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada acara pernikahan kami." />
+  <meta property="og:type" content="website" />
+  <!-- Ganti nilai content di bawah dengan URL lengkap file cover.jpg setelah deploy ke GitHub Pages -->
+  <meta property="og:image" content="cover.jpg" />
+
+  <!-- Google Fonts: Cormorant Garamond, Lora & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Lora:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            krem: '#F7F2E9',       // Latar krem gandum
+            kartu: '#FFFDF9',      // Permukaan kartu putih hangat
+            terakota: '#A85D3B',   // Aksen terakota lembut
+            kayu: '#4A3525',       // Cokelat kayu gelap
+            karamel: '#C99642',    // Aksen kuning keemasan/karamel
+            sekunder: '#7A6859',   // Teks sekunder
+            garis: '#E4D7C5',      // Garis tipis
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', '"Lora"', 'Georgia', 'serif'],
+            lora: ['"Lora"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          boxShadow: {
+            book: '0 22px 60px -18px rgba(74, 53, 37, 0.14)',
+            soft: '0 8px 24px -12px rgba(74, 53, 37, 0.12)',
+            float: '0 8px 20px -4px rgba(74, 53, 37, 0.22)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Tekstur kertas buku catatan sederhana */
+    body {
+      background-color: #ECE3D5;
+      background-image:
+        radial-gradient(rgba(74, 53, 37, 0.04) 1px, transparent 0),
+        radial-gradient(rgba(168, 93, 59, 0.03) 1px, transparent 0);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      color: #4A3525;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Transisi buka/tutup cover */
+    #coverOverlay {
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.7s;
+    }
+    #coverOverlay.is-closed {
+      opacity: 0;
+      transform: translateY(-24px);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Animasi muncul halus saat di-scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.75s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #coverOverlay,
+      .reveal,
+      .modal-backdrop,
+      .modal-panel,
+      #toast,
+      #audioToggleBtn {
+        transition: none !important;
+        animation: none !important;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* Modal animasi */
+    .modal-backdrop {
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .modal-backdrop.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .modal-panel {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    .modal-backdrop.is-hidden .modal-panel {
+      transform: translateY(14px) scale(0.985);
+      opacity: 0;
+    }
+
+    /* Toast notifikasi */
+    #toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #toast.is-hidden {
+      opacity: 0;
+      transform: translate(-50%, 14px);
+      pointer-events: none;
+    }
+
+    /* Tombol audio melayang */
+    #audioToggleBtn {
+      transition: opacity 0.35s ease, transform 0.35s ease, background-color 0.2s ease;
+    }
+    #audioToggleBtn.is-hidden {
+      opacity: 0;
+      transform: translateY(12px) scale(0.9);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center items-start">
+
+  <!-- Audio Latar Lokal (baru diputar setelah tombol "Buka Undangan" ditekan) -->
+  <audio id="bg-music" loop preload="metadata"></audio>
+
+  <!-- =========================================================
+       KONTAINER UTAMA (MOBILE-FIRST, TERPUSAT DI DESKTOP)
+       ========================================================= -->
+  <div class="relative w-full max-w-[520px] min-h-screen bg-krem shadow-book border-x border-garis/60 overflow-x-clip">
+
+    <!-- =======================================================
+         1. COVER / HALAMAN DEPAN FULLSCREEN
+         ======================================================= -->
+    <section
+      id="coverOverlay"
+      aria-label="Halaman Pembuka Undangan"
+      class="fixed inset-0 z-50 flex justify-center bg-[#ECE3D5]"
+    >
+      <div class="relative w-full max-w-[520px] h-full min-h-screen bg-krem flex flex-col justify-between items-center px-6 py-9 text-center overflow-y-auto shadow-book border-x border-garis/60">
+        <!-- Inline SVG Line-Art Tangkai Daun Kering Kiri Atas -->
+        <svg class="pointer-events-none absolute top-0 left-0 w-28 h-28 text-terakota/35" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+          <path d="M8 -4 C16 28, 34 52, 64 74" />
+          <path d="M22 24 C10 28, 6 38, 12 46 C20 42, 24 34, 22 24 Z" fill="#A85D3B" fill-opacity="0.06"/>
+          <path d="M36 43 C48 35, 60 37, 64 45 C54 51, 42 49, 36 43 Z" fill="#C99642" fill-opacity="0.08"/>
+          <path d="M49 60 C37 67, 33 77, 39 85 C47 79, 51 69, 49 60 Z" fill="#A85D3B" fill-opacity="0.06"/>
+          <circle cx="67" cy="76" r="1.8" fill="currentColor" opacity="0.55"/>
+        </svg>
+
+        <!-- Inline SVG Line-Art Tangkai Daun Kering Kanan Bawah -->
+        <svg class="pointer-events-none absolute bottom-0 right-0 w-32 h-32 text-kayu/25 rotate-180" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+          <path d="M8 -4 C18 30, 36 56, 68 78" />
+          <path d="M24 26 C12 30, 8 40, 14 48 C22 44, 26 36, 24 26 Z" fill="#C99642" fill-opacity="0.08"/>
+          <path d="M38 46 C50 38, 62 40, 66 48 C56 54, 44 52, 38 46 Z" fill="#A85D3B" fill-opacity="0.06"/>
+          <path d="M54 66 C42 74, 38 84, 44 92 C52 86, 56 76, 54 66 Z" fill="#C99642" fill-opacity="0.08"/>
+        </svg>
+
+        <!-- Baris atas cover: tombol kecil Uji Nama & Alamat -->
+        <div class="relative z-10 w-full flex justify-end">
+          <button
+            type="button"
+            onclick="openLinkBuilderModal()"
+            class="inline-flex items-center gap-1.5 rounded-full border border-garis bg-kartu/85 px-3 py-1.5 text-[11px] font-medium text-sekunder hover:text-kayu hover:border-terakota/50 transition-colors"
+          >
+            <svg class="w-3.5 h-3.5 text-terakota" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+            </svg>
+            Uji Nama &amp; Alamat
+          </button>
+        </div>
+
+        <!-- Konten tengah cover -->
+        <div class="relative z-10 my-auto flex flex-col items-center w-full py-5">
+          <p class="text-[11px] tracking-[0.24em] uppercase text-terakota font-semibold mb-5">
+            Langkah Baru &middot; Walimatul Ursy
+          </p>
+
+          <!-- Monogram Inisial SVG -->
+          <div class="mb-5" aria-hidden="true">
+            <svg class="w-24 h-24" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="50" r="46" stroke="#C99642" stroke-width="1.2" opacity="0.7" />
+              <circle cx="50" cy="50" r="39" stroke="#A85D3B" stroke-width="1" stroke-dasharray="3 3" opacity="0.6" />
+              <circle cx="50" cy="50" r="36" fill="#FFFDF9" fill-opacity="0.85" />
+              <text
+                id="coverMonogramSvg"
+                x="50"
+                y="56"
+                text-anchor="middle"
+                fill="#4A3525"
+                font-family="Cormorant Garamond, Georgia, serif"
+                font-size="24"
+                font-weight="600"
+                letter-spacing="2"
+              >A&amp;F</text>
+            </svg>
+          </div>
+
+          <!-- Nama Panggilan Mempelai -->
+          <h1 id="coverCoupleNames" class="font-serif text-[42px] sm:text-5xl leading-tight font-semibold text-kayu tracking-tight">
+            Ahmad <span class="text-terakota italic font-normal">&amp;</span> Fathimah
+          </h1>
+
+          <!-- Garis Pemisah Halus -->
+          <div class="flex items-center gap-3 my-4 w-40">
+            <span class="h-px flex-1 bg-garis"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-karamel/80"></span>
+            <span class="h-px flex-1 bg-garis"></span>
+          </div>
+
+          <!-- Tanggal Acara -->
+          <p id="coverDate" class="text-xs sm:text-[13px] font-medium tracking-[0.16em] uppercase text-sekunder mb-8">
+            14 Februari 2027
+          </p>
+
+          <!-- Kartu Kepada Yth. -->
+          <div class="w-full max-w-[340px] rounded-2xl border border-garis bg-kartu/95 px-5 py-5 shadow-soft mb-7">
+            <p class="text-[11px] uppercase tracking-[0.2em] text-sekunder mb-2">Kepada Yth.</p>
+            <p id="coverGuestName" class="font-serif text-[26px] leading-snug font-semibold text-kayu break-words">
+              Tamu Undangan
+            </p>
+            <p id="coverGuestAddress" class="hidden text-xs sm:text-sm text-terakota font-medium mt-1 break-words"></p>
+            <p class="text-[10.5px] leading-relaxed text-sekunder/80 mt-3 pt-3 border-t border-garis/80 italic">
+              Mohon maaf apabila ada kesalahan penulisan nama &amp; gelar.
+            </p>
+          </div>
+
+          <!-- Tombol Buka Undangan -->
+          <button
+            type="button"
+            id="openInvitationBtn"
+            class="group inline-flex items-center gap-2.5 rounded-full bg-terakota px-7 py-3.5 text-sm font-semibold text-kartu shadow-soft hover:bg-kayu active:scale-[0.98] transition-all duration-200"
+          >
+            <svg class="w-4 h-4 transition-transform group-hover:-translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+            </svg>
+            Buka Undangan
+          </button>
+        </div>
+
+        <p class="relative z-10 text-[10px] tracking-[0.2em] uppercase text-sekunder/70">
+          Hangat &amp; Bersahaja
+        </p>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         KONTEN UTAMA UNDANGAN
+         ======================================================= -->
+    <main id="mainContent" class="relative px-6 sm:px-8 py-12 space-y-12">
+
+      <!-- Ornamen Daun Sudut Kanan Atas -->
+      <svg class="pointer-events-none absolute top-0 right-0 w-24 h-24 text-terakota/25 -scale-x-100" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+        <path d="M8 -4 C16 28, 34 52, 62 72" />
+        <path d="M22 24 C10 28, 6 38, 12 46 C20 42, 24 34, 22 24 Z" fill="#A85D3B" fill-opacity="0.06"/>
+        <path d="M35 42 C46 34, 58 36, 62 44 C52 50, 40 48, 35 42 Z" fill="#C99642" fill-opacity="0.08"/>
+      </svg>
+
+      <!-- Sapaan Kecil Personal (Muncul jika ada nama tamu di URL) -->
+      <div id="personalGreetingBanner" class="hidden text-center">
+        <p class="inline-block rounded-full border border-garis bg-kartu px-4 py-1.5 text-[11px] text-sekunder">
+          Dengan hormat, selamat datang <span id="inlineGuestName" class="font-semibold text-terakota"></span>
+        </p>
+      </div>
+
+      <!-- =====================================================
+           2. PEMBUKA
+           ===================================================== -->
+      <section class="reveal text-center space-y-4">
+        <p class="text-[11px] uppercase tracking-[0.26em] text-terakota font-semibold">Walimatul Ursy</p>
+        <h2 class="font-serif text-[28px] font-semibold text-kayu">
+          Assalamu'alaikum Wr. Wb.
+        </h2>
+        <div class="w-12 h-px bg-garis mx-auto"></div>
+        <p class="text-[13.5px] sm:text-sm leading-[1.9] text-kayu/90 max-w-md mx-auto">
+          Syukur kami panjatkan ke hadirat Allah SWT atas segala kesehatan, kelapangan rezeki, dan jalan baik yang mempertemukan dua keluarga. Dengan segala kerendahan hati, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dalam acara pernikahan putra-putri kami:
+        </p>
+      </section>
+
+      <!-- =====================================================
+           3. PROFIL MEMPELAI (TANPA FOTO WAJAH)
+           ===================================================== -->
+      <section class="reveal space-y-5">
+        <!-- Mempelai Pria -->
+        <article class="rounded-2xl bg-kartu border border-garis p-6 text-center shadow-soft">
+          <div class="mx-auto w-14 h-14 rounded-full border border-terakota/40 bg-krem flex items-center justify-center mb-3.5">
+            <span id="groomInitial" class="font-serif text-xl font-semibold text-terakota">AF</span>
+          </div>
+          <h3 id="groomFullName" class="font-serif text-[30px] font-semibold text-kayu leading-tight">
+            Ahmad Fauzi
+          </h3>
+          <p id="groomParents" class="text-xs sm:text-[13px] text-sekunder leading-relaxed mt-2">
+            Putra pertama dari Bapak H. Sulaiman &amp; Ibu Hj. Halimah
+          </p>
+        </article>
+
+        <!-- Pemisah "&" -->
+        <div class="flex items-center justify-center gap-4">
+          <span class="h-px w-14 bg-garis"></span>
+          <span class="font-serif italic text-3xl text-terakota leading-none">&amp;</span>
+          <span class="h-px w-14 bg-garis"></span>
+        </div>
+
+        <!-- Mempelai Wanita -->
+        <article class="rounded-2xl bg-kartu border border-garis p-6 text-center shadow-soft">
+          <div class="mx-auto w-14 h-14 rounded-full border border-terakota/40 bg-krem flex items-center justify-center mb-3.5">
+            <span id="brideInitial" class="font-serif text-xl font-semibold text-terakota">FA</span>
+          </div>
+          <h3 id="brideFullName" class="font-serif text-[30px] font-semibold text-kayu leading-tight">
+            Fathimah Azzahra
+          </h3>
+          <p id="brideParents" class="text-xs sm:text-[13px] text-sekunder leading-relaxed mt-2">
+            Putri kedua dari Bapak Ridwan &amp; Ibu Siti Aminah
+          </p>
+        </article>
+      </section>
+
+      <!-- =====================================================
+           4. KUTIPAN PENGGANTI AYAT
+           ===================================================== -->
+      <section class="reveal">
+        <blockquote class="rounded-r-2xl rounded-l-md bg-kartu border-l-4 border-terakota border-y border-r border-y-garis border-r-garis px-6 py-5 shadow-soft">
+          <p class="font-lora italic text-[16px] sm:text-[17px] leading-[1.8] text-kayu">
+            “Dari ikhtiar yang sederhana, kami belajar menjemput rezeki dan kebaikan. Kini kami melangkah bersama, berharap setiap prosesnya selalu dalam keberkahan dan ridho-Nya.”
+          </p>
+        </blockquote>
+      </section>
+
+      <!-- =====================================================
+           5. HITUNG MUNDUR & RANGKAIAN ACARA
+           ===================================================== -->
+      <section class="reveal space-y-6">
+        <div class="text-center">
+          <span class="text-[11px] uppercase tracking-[0.26em] text-terakota font-semibold">Insya Allah</span>
+          <h2 class="font-serif text-3xl font-semibold text-kayu mt-1">Waktu &amp; Tempat</h2>
+          <p id="eventDateHeader" class="text-xs sm:text-[13px] text-sekunder mt-1">Minggu, 14 Februari 2027</p>
+        </div>
+
+        <!-- Hitung Mundur Real-Time -->
+        <div class="grid grid-cols-4 gap-2.5 text-center" aria-label="Hitung mundur acara">
+          <div class="rounded-xl bg-kartu border border-garis py-3 px-1 shadow-soft">
+            <span id="cdDays" class="block font-serif text-2xl sm:text-3xl font-semibold text-kayu">00</span>
+            <span class="text-[10px] uppercase tracking-wider text-sekunder">Hari</span>
+          </div>
+          <div class="rounded-xl bg-kartu border border-garis py-3 px-1 shadow-soft">
+            <span id="cdHours" class="block font-serif text-2xl sm:text-3xl font-semibold text-kayu">00</span>
+            <span class="text-[10px] uppercase tracking-wider text-sekunder">Jam</span>
+          </div>
+          <div class="rounded-xl bg-kartu border border-garis py-3 px-1 shadow-soft">
+            <span id="cdMinutes" class="block font-serif text-2xl sm:text-3xl font-semibold text-kayu">00</span>
+            <span class="text-[10px] uppercase tracking-wider text-sekunder">Menit</span>
+          </div>
+          <div class="rounded-xl bg-kartu border border-garis py-3 px-1 shadow-soft">
+            <span id="cdSeconds" class="block font-serif text-2xl sm:text-3xl font-semibold text-terakota">00</span>
+            <span class="text-[10px] uppercase tracking-wider text-sekunder">Detik</span>
+          </div>
+        </div>
+        <p id="cdStatusNote" class="hidden text-center text-xs font-medium text-terakota"></p>
+
+        <!-- Kartu Rangkaian Acara -->
+        <div class="rounded-2xl bg-kartu border border-garis p-6 space-y-5 shadow-soft">
+          <div class="text-center pb-5 border-b border-garis">
+            <span class="inline-block rounded-full bg-terakota/10 text-terakota text-[10.5px] font-semibold uppercase tracking-[0.18em] px-3 py-1 mb-2.5">
+              Akad Nikah
+            </span>
+            <p id="akadDate" class="font-serif text-[22px] font-semibold text-kayu">Minggu, 14 Februari 2027</p>
+            <p id="akadTime" class="text-xs sm:text-sm text-sekunder mt-1">Pukul 08.00 WIB – selesai</p>
+          </div>
+
+          <div class="text-center pb-5 border-b border-garis">
+            <span class="inline-block rounded-full bg-karamel/15 text-kayu text-[10.5px] font-semibold uppercase tracking-[0.18em] px-3 py-1 mb-2.5">
+              Syukuran / Silaturahmi
+            </span>
+            <p id="walimahDate" class="font-serif text-[22px] font-semibold text-kayu">Minggu, 14 Februari 2027</p>
+            <p id="walimahTime" class="text-xs sm:text-sm text-sekunder mt-1">Pukul 10.00 – 14.00 WIB</p>
+          </div>
+
+          <div class="text-center space-y-1.5">
+            <p class="text-[11px] uppercase tracking-[0.2em] text-sekunder font-semibold">Lokasi Acara</p>
+            <p id="venueName" class="font-serif text-xl font-semibold text-kayu">Kediaman Mempelai Wanita</p>
+            <p id="venueAddress" class="text-xs sm:text-[13px] text-sekunder leading-relaxed">
+              Jl. Contoh No. 12, Kecamatan Tarogong, Kabupaten Garut
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-4">
+              <a
+                id="mapsLink"
+                href="https://maps.google.com/?q=Garut+Jawa+Barat"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-terakota px-4 py-3 text-xs sm:text-[13px] font-semibold text-kartu hover:bg-kayu transition-colors"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                  <circle cx="12" cy="10" r="3"/>
+                </svg>
+                Buka Peta Lokasi
+              </a>
+              <button
+                type="button"
+                onclick="downloadCalendarIcs()"
+                class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-garis bg-krem px-4 py-3 text-xs sm:text-[13px] font-semibold text-kayu hover:border-terakota/50 transition-colors"
+              >
+                <svg class="w-4 h-4 text-terakota" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                  <line x1="16" y1="2" x2="16" y2="6"/>
+                  <line x1="8" y1="2" x2="8" y2="6"/>
+                  <line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+                Simpan ke Kalender
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           6. TURUT MENGUNDANG (OPSIONAL)
+           ===================================================== -->
+      <section id="turutMengundangSection" class="reveal text-center space-y-4">
+        <div class="rounded-2xl bg-kartu/75 border border-dashed border-terakota/35 px-5 py-4">
+          <p class="font-lora italic text-[13.5px] sm:text-sm leading-relaxed text-kayu/90">
+            “Doa restu dari guru-guru, para sesepuh, sahabat seperjuangan, dan kerabat adalah kebahagiaan paling berharga bagi kami.”
+          </p>
+        </div>
+
+        <div class="space-y-1.5 pt-1">
+          <h3 class="text-[11px] uppercase tracking-[0.24em] text-terakota font-semibold">Turut Mengundang</h3>
+          <ul id="turutMengundangList" class="text-xs sm:text-[13px] text-sekunder space-y-1 leading-relaxed">
+            <!-- Diisi otomatis dari INVITATION_CONFIG -->
+          </ul>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           7. KONFIRMASI KEHADIRAN & DOA RESTU (RSVP)
+           ===================================================== -->
+      <section class="reveal space-y-5">
+        <div class="text-center">
+          <span class="text-[11px] uppercase tracking-[0.26em] text-terakota font-semibold">Silaturahmi &amp; Doa</span>
+          <h2 class="font-serif text-3xl font-semibold text-kayu mt-1">Konfirmasi &amp; Doa Restu</h2>
+        </div>
+
+        <form id="rsvpForm" class="rounded-2xl bg-kartu border border-garis p-5 sm:p-6 space-y-4 shadow-soft">
+          <div>
+            <label for="rsvpName" class="block text-xs font-semibold text-kayu mb-1.5">Nama Lengkap</label>
+            <input
+              id="rsvpName"
+              type="text"
+              required
+              placeholder="Contoh: Ust. Hendra Wijaya"
+              class="w-full rounded-xl border border-garis bg-krem/70 px-3.5 py-2.5 text-sm text-kayu placeholder:text-sekunder/50 focus:border-terakota focus:bg-kartu focus:outline-none focus:ring-2 focus:ring-terakota/15"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="rsvpAttendance" class="block text-xs font-semibold text-kayu mb-1.5">Status Kehadiran</label>
+              <select
+                id="rsvpAttendance"
+                class="w-full rounded-xl border border-garis bg-krem/70 px-3.5 py-2.5 text-sm text-kayu focus:border-terakota focus:bg-kartu focus:outline-none focus:ring-2 focus:ring-terakota/15"
+              >
+                <option value="hadir">Insya Allah Hadir</option>
+                <option value="upayakan">Masih Diupayakan</option>
+                <option value="tidak">Mohon Maaf Belum Bisa Hadir</option>
+              </select>
+            </div>
+
+            <div id="guestCountWrapper">
+              <label for="rsvpCount" class="block text-xs font-semibold text-kayu mb-1.5">Jumlah Tamu</label>
+              <select
+                id="rsvpCount"
+                class="w-full rounded-xl border border-garis bg-krem/70 px-3.5 py-2.5 text-sm text-kayu focus:border-terakota focus:bg-kartu focus:outline-none focus:ring-2 focus:ring-terakota/15"
+              >
+                <option value="1">1 Orang</option>
+                <option value="2">2 Orang</option>
+                <option value="3">3 Orang</option>
+                <option value="4">4 Orang</option>
+                <option value="5">5 Orang</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="rsvpMessage" class="block text-xs font-semibold text-kayu mb-1.5">Pesan Doa Restu</label>
+            <textarea
+              id="rsvpMessage"
+              rows="3"
+              required
+              placeholder="Tuliskan doa terbaik untuk kedua mempelai..."
+              class="w-full rounded-xl border border-garis bg-krem/70 px-3.5 py-2.5 text-sm text-kayu placeholder:text-sekunder/50 focus:border-terakota focus:bg-kartu focus:outline-none focus:ring-2 focus:ring-terakota/15 resize-none"
+            ></textarea>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full rounded-xl bg-kayu py-3 text-sm font-semibold text-kartu hover:bg-terakota active:scale-[0.99] transition-all"
+          >
+            Kirim Konfirmasi &amp; Doa Restu
+          </button>
+        </form>
+
+        <!-- Daftar Ucapan Tersimpan -->
+        <div id="wishesList" class="space-y-3" aria-live="polite">
+          <!-- Dirender oleh JS -->
+        </div>
+      </section>
+
+      <!-- =====================================================
+           8. PENUTUP & FOOTER
+           ===================================================== -->
+      <footer class="reveal text-center pt-6 pb-4 border-t border-garis space-y-4">
+        <p class="text-[13.5px] sm:text-sm leading-[1.9] text-kayu/90">
+          Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan meluangkan waktu. Kehadiran serta doa restu Anda adalah kebahagiaan paling berharga bagi kami.
+        </p>
+
+        <h3 class="font-serif text-[26px] font-semibold text-kayu">
+          Wassalamu'alaikum Wr. Wb.
+        </h3>
+
+        <div class="pt-1">
+          <p class="text-xs text-sekunder">Hormat kami,</p>
+          <p id="footerFamily" class="font-serif text-xl font-semibold text-kayu mt-1">
+            Keluarga Besar Bapak H. Sulaiman &amp; Bapak Ridwan
+          </p>
+        </div>
+
+        <div class="flex items-center justify-center gap-3 pt-2">
+          <span class="h-px w-12 bg-garis"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-karamel/80"></span>
+          <span class="h-px w-12 bg-garis"></span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <button
+            type="button"
+            onclick="reopenCover()"
+            class="rounded-full border border-garis bg-kartu px-4 py-2 text-[11px] font-semibold text-kayu hover:border-terakota/50 transition-colors"
+          >
+            Kembali ke Cover
+          </button>
+          <button
+            type="button"
+            onclick="openLinkBuilderModal()"
+            class="rounded-full border border-terakota/40 bg-kartu px-4 py-2 text-[11px] font-semibold text-terakota hover:bg-terakota hover:text-kartu transition-colors"
+          >
+            Buat Link Tamu / Uji URL
+          </button>
+        </div>
+
+        <p class="text-[10.5px] text-sekunder/70 pt-2">
+          Undangan Digital &bull; Hangat &amp; Bersahaja
+        </p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       TOMBOL AUDIO MELAYANG (MUNCUL SETELAH UNDANGAN DIBUKA)
+       ========================================================= -->
+  <button
+    type="button"
+    id="audioToggleBtn"
+    aria-label="Putar atau jeda musik latar"
+    class="is-hidden fixed bottom-5 right-5 z-40 w-11 h-11 rounded-full bg-kayu text-kartu border border-karamel/50 shadow-float flex items-center justify-center hover:bg-terakota active:scale-95"
+  >
+    <!-- Ikon Musik Aktif -->
+    <svg id="audioIconPlaying" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18V5l12-2v13"/>
+      <circle cx="6" cy="18" r="3"/>
+      <circle cx="18" cy="16" r="3"/>
+    </svg>
+    <!-- Ikon Musik Dijeda -->
+    <svg id="audioIconPaused" class="hidden w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18V5l12-2v13"/>
+      <circle cx="6" cy="18" r="3"/>
+      <circle cx="18" cy="16" r="3"/>
+      <line x1="2" y1="2" x2="22" y2="22"/>
+    </svg>
+  </button>
+
+  <!-- =========================================================
+       MODAL ALAT UJI & PEMBUAT LINK TAMU
+       ========================================================= -->
+  <div
+    id="linkBuilderModal"
+    class="modal-backdrop is-hidden fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-kayu/45 backdrop-blur-[2px] p-0 sm:p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="modal-panel w-full max-w-[460px] rounded-t-3xl sm:rounded-2xl bg-kartu border border-garis shadow-book p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-[10px] uppercase tracking-[0.2em] text-terakota font-semibold">Alat Uji &amp; Berbagi</span>
+          <h3 id="modalTitle" class="font-serif text-2xl font-semibold text-kayu">Buat Link Tamu</h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeLinkBuilderModal()"
+          aria-label="Tutup modal"
+          class="rounded-full p-2 text-sekunder hover:bg-krem hover:text-kayu transition-colors"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="builderName" class="block text-xs font-semibold text-kayu mb-1">Nama Tamu</label>
+          <input
+            id="builderName"
+            type="text"
+            placeholder="Contoh: Ust. Rahmat & Keluarga"
+            oninput="updateGeneratedUrl()"
+            class="w-full rounded-xl border border-garis bg-krem/70 px-3.5 py-2.5 text-sm text-kayu placeholder:text-sekunder/50 focus:border-terakota focus:bg-kartu focus:outline-none"
+          />
+        </div>
+        <div>
+          <label for="builderAddress" class="block text-xs font-semibold text-kayu mb-1">Alamat Tamu (Opsional)</label>
+          <input
+            id="builderAddress"
+            type="text"
+            placeholder="Contoh: Garut"
+            oninput="updateGeneratedUrl()"
+            class="w-full rounded-xl border border-garis bg-krem/70 px-3.5 py-2.5 text-sm text-kayu placeholder:text-sekunder/50 focus:border-terakota focus:bg-kartu focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <p class="text-[11px] font-semibold text-sekunder mb-1">Pratinjau Hasil URL:</p>
+          <div id="generatedUrlPreview" class="rounded-xl bg-krem border border-garis px-3 py-2.5 text-[11px] font-mono text-kayu break-all max-h-20 overflow-y-auto">
+            -
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-1">
+        <button
+          type="button"
+          onclick="applyAndPreviewGuest()"
+          class="w-full rounded-xl bg-terakota py-2.5 text-xs sm:text-sm font-semibold text-kartu hover:bg-kayu transition-colors"
+        >
+          Terapkan di Halaman
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onclick="copyGeneratedLink()"
+            class="rounded-xl border border-garis bg-krem py-2.5 text-xs font-semibold text-kayu hover:border-terakota/50 transition-colors"
+          >
+            Salin Link
+          </button>
+          <button
+            type="button"
+            onclick="copyWhatsAppMessage()"
+            class="rounded-xl border border-terakota/40 bg-kartu py-2.5 text-xs font-semibold text-terakota hover:bg-krem transition-colors"
+          >
+            Salin Pesan WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div
+    id="toast"
+    role="status"
+    class="is-hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] rounded-full bg-kayu px-5 py-2.5 text-xs font-medium text-kartu shadow-lg whitespace-nowrap"
+  >
+    Berhasil
+  </div>
+
+  <!-- =========================================================
+       SKRIP KONFIGURASI TERPUSAT & INTERAKSI
+       ========================================================= -->
+  <script>
+    /**
+     * =========================================================
+     * KONFIGURASI TERPUSAT (MUDAH DIEDIT LEWAT TERMUX)
+     * =========================================================
+     */
+    const INVITATION_CONFIG = {
+      coverMonogram: "A&F",
+      groomNickname: "Ahmad",
+      brideNickname: "Fathimah",
+
+      groomFullName: "Ahmad Fauzi",
+      groomInitial: "AF",
+      groomParents: "Putra pertama dari Bapak H. Sulaiman & Ibu Hj. Halimah",
+
+      brideFullName: "Fathimah Azzahra",
+      brideInitial: "FA",
+      brideParents: "Putri kedua dari Bapak Ridwan & Ibu Siti Aminah",
+
+      // Tanggal ISO untuk hitung mundur & unduh kalender .ics
+      eventDateISO: "2027-02-14T08:00:00+07:00",
+      eventEndISO: "2027-02-14T14:00:00+07:00",
+      displayShortDate: "14 Februari 2027",
+      displayFullDate: "Minggu, 14 Februari 2027",
+
+      akadTime: "Pukul 08.00 WIB – selesai",
+      walimahTime: "Pukul 10.00 – 14.00 WIB",
+
+      venueName: "Kediaman Mempelai Wanita",
+      venueAddress: "Jl. Contoh No. 12, Kecamatan Tarogong, Kabupaten Garut",
+      googleMapsUrl: "https://maps.google.com/?q=Garut+Jawa+Barat",
+
+      // Kosongkan array [] jika tidak ingin menampilkan daftar turut mengundang
+      turutMengundang: [
+        "Guru-guru & Pengasuh Pondok Pesantren [Nama Pondok]",
+        "Para Sesepuh & Tokoh Masyarakat Setempat",
+        "Sahabat Seperjuangan & Kerabat Kedua Keluarga",
+      ],
+
+      footerFamily: "Keluarga Besar Bapak H. Sulaiman & Bapak Ridwan",
+
+      // Pengaturan audio lokal (letakkan musik.mp3 di folder yang sama)
+      audio: {
+        src: "musik.mp3",
+        volume: 0.45,
+      },
+
+      storageKey: "hangat_bersahaja_rsvp_v1",
+    };
+
+    // State global
+    let currentGuest = {
+      rawName: "",
+      rawAddress: "",
+      name: "Tamu Undangan",
+      addressDisplay: "",
+    };
+
+    let invitationOpened = false;
+    let isManuallyPaused = false;
+    let fadeIntervalId = null;
+
+    // =========================================================
+    // UTILITAS SANITASI & DECODING
+    // =========================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeDecodeParam(value) {
+      if (!value) return "";
+      try {
+        return decodeURIComponent(String(value).replace(/\+/g, " ")).trim();
+      } catch (e) {
+        return String(value).replace(/\+/g, " ").trim();
+      }
+    }
+
+    function formatGuestAddress(rawAddress) {
+      const cleaned = (rawAddress || "").trim();
+      if (!cleaned) return "";
+      return /^di\s+/i.test(cleaned) ? cleaned : `di ${cleaned}`;
+    }
+
+    function getInitials(name) {
+      const parts = String(name || "T").trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    // =========================================================
+    // PARAMETER URL DINAMIS (NAMA & ALAMAT TAMU)
+    // Alias nama: to, nama, untuk, tamu, kpd
+    // Alias alamat: alamat, di, lokasi, asal, kota
+    // =========================================================
+    function parseGuestFromUrl() {
+      let searchStr = window.location.search || "";
+      if (!searchStr && window.location.hash && window.location.hash.includes("?")) {
+        searchStr = window.location.hash.slice(window.location.hash.indexOf("?"));
+      }
+      const params = new URLSearchParams(searchStr);
+
+      const rawName = safeDecodeParam(
+        params.get("to") ||
+        params.get("nama") ||
+        params.get("untuk") ||
+        params.get("tamu") ||
+        params.get("kpd") ||
+        ""
+      );
+      const rawAddress = safeDecodeParam(
+        params.get("alamat") ||
+        params.get("di") ||
+        params.get("lokasi") ||
+        params.get("asal") ||
+        params.get("kota") ||
+        ""
+      );
+
+      return {
+        rawName,
+        rawAddress,
+        name: rawName || "Tamu Undangan",
+        addressDisplay: formatGuestAddress(rawAddress),
+      };
+    }
+
+    function applyGuestToUI(guest) {
+      currentGuest = guest;
+      document.getElementById("coverGuestName").textContent = guest.name;
+
+      const addrEl = document.getElementById("coverGuestAddress");
+      if (guest.addressDisplay) {
+        addrEl.textContent = guest.addressDisplay;
+        addrEl.classList.remove("hidden");
+      } else {
+        addrEl.textContent = "";
+        addrEl.classList.add("hidden");
+      }
+
+      const greetingBanner = document.getElementById("personalGreetingBanner");
+      const inlineName = document.getElementById("inlineGuestName");
+      if (guest.rawName) {
+        inlineName.textContent = guest.rawName;
+        greetingBanner.classList.remove("hidden");
+        document.getElementById("rsvpName").value = guest.rawName;
+      } else {
+        greetingBanner.classList.add("hidden");
+      }
+    }
+
+    // =========================================================
+    // INISIALISASI KONTEN DARI KONFIGURASI
+    // =========================================================
+    function initInvitation() {
+      document.title = `Walimatul Ursy — ${INVITATION_CONFIG.groomNickname} & ${INVITATION_CONFIG.brideNickname}`;
+      document.getElementById("coverMonogramSvg").textContent = INVITATION_CONFIG.coverMonogram;
+
+      const namesEl = document.getElementById("coverCoupleNames");
+      namesEl.innerHTML =
+        `${escapeHtml(INVITATION_CONFIG.groomNickname)} <span class="text-terakota italic font-normal">&amp;</span> ${escapeHtml(INVITATION_CONFIG.brideNickname)}`;
+
+      document.getElementById("coverDate").textContent = INVITATION_CONFIG.displayShortDate;
+      document.getElementById("groomInitial").textContent = INVITATION_CONFIG.groomInitial;
+      document.getElementById("groomFullName").textContent = INVITATION_CONFIG.groomFullName;
+      document.getElementById("groomParents").textContent = INVITATION_CONFIG.groomParents;
+
+      document.getElementById("brideInitial").textContent = INVITATION_CONFIG.brideInitial;
+      document.getElementById("brideFullName").textContent = INVITATION_CONFIG.brideFullName;
+      document.getElementById("brideParents").textContent = INVITATION_CONFIG.brideParents;
+
+      document.getElementById("eventDateHeader").textContent = INVITATION_CONFIG.displayFullDate;
+      document.getElementById("akadDate").textContent = INVITATION_CONFIG.displayFullDate;
+      document.getElementById("akadTime").textContent = INVITATION_CONFIG.akadTime;
+      document.getElementById("walimahDate").textContent = INVITATION_CONFIG.displayFullDate;
+      document.getElementById("walimahTime").textContent = INVITATION_CONFIG.walimahTime;
+      document.getElementById("venueName").textContent = INVITATION_CONFIG.venueName;
+      document.getElementById("venueAddress").textContent = INVITATION_CONFIG.venueAddress;
+      document.getElementById("mapsLink").href = INVITATION_CONFIG.googleMapsUrl;
+      document.getElementById("footerFamily").textContent = INVITATION_CONFIG.footerFamily;
+
+      // Daftar Turut Mengundang
+      const turutSection = document.getElementById("turutMengundangSection");
+      const turutList = document.getElementById("turutMengundangList");
+      if (Array.isArray(INVITATION_CONFIG.turutMengundang) && INVITATION_CONFIG.turutMengundang.length > 0) {
+        turutList.innerHTML = INVITATION_CONFIG.turutMengundang
+          .map((item) => `<li>${escapeHtml(item)}</li>`)
+          .join("");
+      } else {
+        turutSection.classList.add("hidden");
+      }
+
+      // Sumber audio lokal
+      const audioEl = document.getElementById("bg-music");
+      audioEl.src = INVITATION_CONFIG.audio.src;
+
+      applyGuestToUI(parseGuestFromUrl());
+    }
+
+    // =========================================================
+    // PEMUTAR MUSIK LOKAL (FADE-IN, ERROR HANDLING & VISIBILITY)
+    // =========================================================
+    function updateAudioIcon(isPlaying) {
+      document.getElementById("audioIconPlaying").classList.toggle("hidden", !isPlaying);
+      document.getElementById("audioIconPaused").classList.toggle("hidden", isPlaying);
+    }
+
+    function fadeInAudio(audioEl, targetVolume) {
+      clearInterval(fadeIntervalId);
+      audioEl.volume = 0;
+      const step = targetVolume / 20;
+      fadeIntervalId = setInterval(() => {
+        if (audioEl.volume + step >= targetVolume) {
+          audioEl.volume = targetVolume;
+          clearInterval(fadeIntervalId);
+        } else {
+          audioEl.volume = Math.min(targetVolume, audioEl.volume + step);
+        }
+      }, 60);
+    }
+
+    function playBackgroundMusic(manualTrigger = false) {
+      const audioEl = document.getElementById("bg-music");
+      const targetVol = INVITATION_CONFIG.audio.volume ?? 0.45;
+      const playPromise = audioEl.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise
+          .then(() => {
+            fadeInAudio(audioEl, targetVol);
+            updateAudioIcon(true);
+          })
+          .catch(() => {
+            updateAudioIcon(false);
+            if (manualTrigger) {
+              showToast(`File ${INVITATION_CONFIG.audio.src} belum tersedia di folder yang sama`);
+            }
+          });
+      }
+    }
+
+    document.getElementById("audioToggleBtn").addEventListener("click", () => {
+      const audioEl = document.getElementById("bg-music");
+      if (audioEl.paused) {
+        isManuallyPaused = false;
+        playBackgroundMusic(true);
+      } else {
+        isManuallyPaused = true;
+        clearInterval(fadeIntervalId);
+        audioEl.pause();
+        updateAudioIcon(false);
+      }
+    });
+
+    // Jeda otomatis saat tab disembunyikan, lanjutkan bila sebelumnya aktif
+    document.addEventListener("visibilitychange", () => {
+      const audioEl = document.getElementById("bg-music");
+      if (!invitationOpened || isManuallyPaused) return;
+      if (document.hidden) {
+        clearInterval(fadeIntervalId);
+        audioEl.pause();
+        updateAudioIcon(false);
+      } else {
+        playBackgroundMusic(false);
+      }
+    });
+
+    // =========================================================
+    // BUKA & TUTUP COVER
+    // =========================================================
+    document.getElementById("openInvitationBtn").addEventListener("click", () => {
+      invitationOpened = true;
+      isManuallyPaused = false;
+      document.getElementById("coverOverlay").classList.add("is-closed");
+      document.getElementById("audioToggleBtn").classList.remove("is-hidden");
+      document.body.style.overflow = "auto";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      playBackgroundMusic(false);
+      triggerScrollRevealCheck();
+    });
+
+    function reopenCover() {
+      document.getElementById("coverOverlay").classList.remove("is-closed");
+      document.body.style.overflow = "hidden";
+    }
+
+    // =========================================================
+    // HITUNG MUNDUR REAL-TIME
+    // =========================================================
+    function startCountdown() {
+      const targetTime = new Date(INVITATION_CONFIG.eventDateISO).getTime();
+
+      function update() {
+        const diff = targetTime - Date.now();
+        const d = document.getElementById("cdDays");
+        const h = document.getElementById("cdHours");
+        const m = document.getElementById("cdMinutes");
+        const s = document.getElementById("cdSeconds");
+        const note = document.getElementById("cdStatusNote");
+
+        if (diff <= 0) {
+          d.textContent = "00";
+          h.textContent = "00";
+          m.textContent = "00";
+          s.textContent = "00";
+          note.textContent = "Alhamdulillah, hari bahagia telah tiba.";
+          note.classList.remove("hidden");
+          return;
+        }
+
+        d.textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
+        h.textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, "0");
+        m.textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, "0");
+        s.textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
+      }
+
+      update();
+      setInterval(update, 1000);
+    }
+
+    // =========================================================
+    // SIMPAN KE KALENDER (.ICS)
+    // =========================================================
+    function downloadCalendarIcs() {
+      const fmt = (iso) => new Date(iso).toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Undangan Digital//Hangat & Bersahaja//ID",
+        "BEGIN:VEVENT",
+        `DTSTART:${fmt(INVITATION_CONFIG.eventDateISO)}`,
+        `DTEND:${fmt(INVITATION_CONFIG.eventEndISO)}`,
+        `SUMMARY:Walimatul Ursy ${INVITATION_CONFIG.groomNickname} & ${INVITATION_CONFIG.brideNickname}`,
+        `DESCRIPTION:Acara akad nikah dan syukuran ${INVITATION_CONFIG.groomFullName} & ${INVITATION_CONFIG.brideFullName}.`,
+        `LOCATION:${INVITATION_CONFIG.venueName}, ${INVITATION_CONFIG.venueAddress}`,
+        "END:VEVENT",
+        "END:VCALENDAR",
+      ].join("\r\n");
+
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `undangan-${INVITATION_CONFIG.groomNickname.toLowerCase()}-${INVITATION_CONFIG.brideNickname.toLowerCase()}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("File kalender (.ics) diunduh");
+    }
+
+    // =========================================================
+    // RSVP & DOA RESTU (LOCALSTORAGE)
+    // =========================================================
+    const DEFAULT_WISHES = [
+      {
+        name: "Ust. H. M. Syarif",
+        attendance: "hadir",
+        count: 2,
+        message: "Selamat menempuh hidup baru untuk ananda Ahmad & Fathimah. Semoga Allah SWT melimpahkan keberkahan, ketenangan, dan kebaikan dalam setiap langkah rumah tangga kalian.",
+        createdAt: Date.now() - 1000 * 60 * 60 * 3,
+      },
+      {
+        name: "Rizky & Keluarga",
+        attendance: "upayakan",
+        count: 2,
+        message: "Turut berbahagia untuk Ahmad dan Fathimah. Semoga acaranya berjalan lancar, penuh syukur, dan menjadi keluarga yang selalu saling menguatkan dalam kebaikan.",
+        createdAt: Date.now() - 1000 * 60 * 40,
+      },
+    ];
+
+    function loadWishes() {
+      try {
+        const raw = localStorage.getItem(INVITATION_CONFIG.storageKey);
+        if (!raw) return [...DEFAULT_WISHES];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_WISHES];
+      } catch (e) {
+        return [...DEFAULT_WISHES];
+      }
+    }
+
+    function saveWishes(list) {
+      try {
+        localStorage.setItem(INVITATION_CONFIG.storageKey, JSON.stringify(list));
+      } catch (e) {
+        // Aman diabaikan jika penyimpanan lokal dibatasi
+      }
+    }
+
+    function formatRelativeTime(ts) {
+      const sec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (sec < 60) return "Baru saja";
+      const min = Math.floor(sec / 60);
+      if (min < 60) return `${min} menit lalu`;
+      const hr = Math.floor(min / 60);
+      if (hr < 24) return `${hr} jam lalu`;
+      return `${Math.floor(hr / 24)} hari lalu`;
+    }
+
+    function renderWishes() {
+      const list = loadWishes();
+      const container = document.getElementById("wishesList");
+      container.innerHTML = "";
+
+      list.forEach((w) => {
+        const card = document.createElement("article");
+        card.className = "rounded-2xl bg-kartu border border-garis p-4 shadow-soft flex gap-3.5 items-start";
+
+        const avatar = document.createElement("div");
+        avatar.className = "shrink-0 w-10 h-10 rounded-full bg-krem border border-garis flex items-center justify-center font-serif font-semibold text-sm text-terakota";
+        avatar.textContent = getInitials(w.name);
+
+        const body = document.createElement("div");
+        body.className = "min-w-0 flex-1 space-y-1.5";
+
+        const header = document.createElement("div");
+        header.className = "flex flex-wrap items-center justify-between gap-2";
+
+        const nameEl = document.createElement("h4");
+        nameEl.className = "font-semibold text-sm text-kayu";
+        nameEl.textContent = w.name;
+
+        const badge = document.createElement("span");
+        let badgeLabel = "Masih Diupayakan";
+        let badgeClass = "bg-karamel/15 text-kayu border-karamel/30";
+        if (w.attendance === "hadir") {
+          badgeLabel = `Hadir · ${Number(w.count || 1)} org`;
+          badgeClass = "bg-terakota/10 text-terakota border-terakota/25";
+        } else if (w.attendance === "tidak") {
+          badgeLabel = "Belum Bisa Hadir";
+          badgeClass = "bg-krem text-sekunder border-garis";
+        }
+        badge.className = `inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-medium ${badgeClass}`;
+        badge.textContent = badgeLabel;
+
+        header.appendChild(nameEl);
+        header.appendChild(badge);
+
+        const msgEl = document.createElement("p");
+        msgEl.className = "text-[13px] leading-relaxed text-kayu/85 break-words";
+        msgEl.textContent = w.message;
+
+        const timeEl = document.createElement("p");
+        timeEl.className = "text-[10.5px] text-sekunder/75";
+        timeEl.textContent = formatRelativeTime(w.createdAt || Date.now());
+
+        body.appendChild(header);
+        body.appendChild(msgEl);
+        body.appendChild(timeEl);
+
+        card.appendChild(avatar);
+        card.appendChild(body);
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById("rsvpAttendance").addEventListener("change", function () {
+      const wrap = document.getElementById("guestCountWrapper");
+      const hidden = this.value === "tidak";
+      wrap.classList.toggle("hidden", hidden);
+    });
+
+    document.getElementById("rsvpForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("rsvpName").value.trim();
+      const attendance = document.getElementById("rsvpAttendance").value;
+      const count = attendance === "tidak" ? 0 : Number(document.getElementById("rsvpCount").value);
+      const message = document.getElementById("rsvpMessage").value.trim();
+
+      if (!name || !message) {
+        showToast("Mohon lengkapi nama dan pesan doa restu");
+        return;
+      }
+
+      const wishes = loadWishes();
+      wishes.unshift({ name, attendance, count, message, createdAt: Date.now() });
+      saveWishes(wishes);
+      renderWishes();
+
+      document.getElementById("rsvpMessage").value = "";
+      showToast("Terima kasih atas konfirmasi & doa restunya");
+    });
+
+    // =========================================================
+    // MODAL ALAT UJI & PEMBUAT LINK TAMU
+    // =========================================================
+    function getBaseUrl() {
+      return `${window.location.origin}${window.location.pathname}`;
+    }
+
+    function buildGuestUrl(name, address) {
+      const params = new URLSearchParams();
+      if (name.trim()) params.set("to", name.trim());
+      if (address.trim()) params.set("alamat", address.trim());
+      const qs = params.toString();
+      return qs ? `${getBaseUrl()}?${qs}` : getBaseUrl();
+    }
+
+    function updateGeneratedUrl() {
+      const name = document.getElementById("builderName").value;
+      const address = document.getElementById("builderAddress").value;
+      const url = buildGuestUrl(name, address);
+      document.getElementById("generatedUrlPreview").textContent = url;
+      return url;
+    }
+
+    function openLinkBuilderModal() {
+      document.getElementById("builderName").value = currentGuest.rawName || "";
+      document.getElementById("builderAddress").value = currentGuest.rawAddress || "";
+      updateGeneratedUrl();
+      document.getElementById("linkBuilderModal").classList.remove("is-hidden");
+    }
+
+    function closeLinkBuilderModal() {
+      document.getElementById("linkBuilderModal").classList.add("is-hidden");
+    }
+
+    function applyAndPreviewGuest() {
+      const rawName = document.getElementById("builderName").value.trim();
+      const rawAddress = document.getElementById("builderAddress").value.trim();
+      const newUrl = buildGuestUrl(rawName, rawAddress);
+
+      applyGuestToUI({
+        rawName,
+        rawAddress,
+        name: rawName || "Tamu Undangan",
+        addressDisplay: formatGuestAddress(rawAddress),
+      });
+
+      try {
+        window.history.replaceState({}, "", newUrl);
+      } catch (e) {
+        // Aman diabaikan di sandbox
+      }
+
+      closeLinkBuilderModal();
+      reopenCover();
+      showToast("Nama tamu diterapkan di halaman");
+    }
+
+    function copyGeneratedLink() {
+      copyText(updateGeneratedUrl(), "Link undangan berhasil disalin");
+    }
+
+    function copyWhatsAppMessage() {
+      const rawName = document.getElementById("builderName").value.trim();
+      const rawAddress = document.getElementById("builderAddress").value.trim();
+      const nameText = rawName || "Tamu Undangan";
+      const addrText = formatGuestAddress(rawAddress);
+      const url = buildGuestUrl(rawName, rawAddress);
+
+      const lines = [
+        "Assalamu'alaikum Wr. Wb.",
+        "",
+        `Kepada Yth. ${nameText}`,
+      ];
+      if (addrText) lines.push(addrText);
+      lines.push(
+        "",
+        "Dengan segala kerendahan hati, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada acara pernikahan kami:",
+        "",
+        `${INVITATION_CONFIG.groomFullName} & ${INVITATION_CONFIG.brideFullName}`,
+        `${INVITATION_CONFIG.displayFullDate}`,
+        "",
+        "Informasi lengkap undangan dapat dibuka melalui tautan berikut:",
+        url,
+        "",
+        "Kehadiran serta doa restu Bapak/Ibu/Saudara/i merupakan kebahagiaan paling berharga bagi kami.",
+        "",
+        "Wassalamu'alaikum Wr. Wb."
+      );
+
+      copyText(lines.join("\n"), "Pesan WhatsApp berhasil disalin");
+    }
+
+    document.getElementById("linkBuilderModal").addEventListener("click", function (e) {
+      if (e.target === this) closeLinkBuilderModal();
+    });
+
+    // =========================================================
+    // SALIN TEKS & TOAST
+    // =========================================================
+    function copyText(text, message) {
+      try {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        temp.setAttribute("readonly", "");
+        temp.style.position = "fixed";
+        temp.style.top = "-9999px";
+        temp.style.opacity = "0";
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        showToast(message || "Berhasil disalin");
+      } catch (e) {
+        showToast("Gagal menyalin teks");
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.remove("is-hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("is-hidden"), 2500);
+    }
+
+    // =========================================================
+    // SCROLL REVEAL
+    // =========================================================
+    function setupScrollReveal() {
+      const els = document.querySelectorAll(".reveal");
+      if (!("IntersectionObserver" in window)) {
+        els.forEach((el) => el.classList.add("is-visible"));
+        return;
+      }
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.1 }
+      );
+      els.forEach((el) => observer.observe(el));
+    }
+
+    function triggerScrollRevealCheck() {
+      document.querySelectorAll(".reveal").forEach((el) => {
+        if (el.getBoundingClientRect().top < window.innerHeight * 0.94) {
+          el.classList.add("is-visible");
+        }
+      });
+    }
+
+    // =========================================================
+    // JALANKAN SAAT HALAMAN SIAP
+    // =========================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      document.body.style.overflow = "hidden";
+      initInvitation();
+      startCountdown();
+      renderWishes();
+      setupScrollReveal();
+    });
+  </script>
+</body>
+</html>
